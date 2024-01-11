@@ -1,5 +1,5 @@
 import numpy as np
-
+import json
 class NeuralNetwork:
     def __init__(self, input_size, hidden_layers, output_size):
         """
@@ -21,13 +21,49 @@ class NeuralNetwork:
         # Initialize weights and biases for hidden layers
         for layer_size in hidden_layers:
             self.weights.append(np.random.randn(layer_size, input_size))
-            self.biases.append(np.zeros((layer_size, 1)))
+            self.biases.append(np.random.randn(layer_size, 1))
             input_size = layer_size
 
         # Initialize weights and biases for the output layer
         self.weights.append(np.random.randn(output_size, input_size))
-        self.biases.append(np.zeros((output_size, 1)))
+        self.biases.append(np.random.randn(output_size, 1))
 
+    @classmethod
+    def import_network(cls, file_path):
+        """
+        Import a NeuralNetwork instance from a JSON file.
+
+        Parameters:
+        - file_path (str): Path to the JSON file.
+
+        Returns:
+        - NeuralNetwork: A new instance of the NeuralNetwork class.
+        """
+        with open(file_path, 'r') as file:
+            data = json.load(file)
+
+        nn = cls(data['input_size'], data['hidden_layers'], data['output_size'])
+        nn.weights = [np.array(w) for w in data['weights']]
+        nn.biases = [np.array(b) for b in data['biases']]
+
+        return nn
+
+    def export_network(self, file_path):
+        """
+        Export architecture, weights and biases to a JSON file.
+
+        Parameters:
+        - file_path (str): Path to the JSON file.
+        """
+        data = {
+            'input_size': self.input_size,
+            'hidden_layers': self.hidden_layers,
+            'output_size': self.output_size,
+            'weights': [w.tolist() for w in self.weights],
+            'biases': [b.tolist() for b in self.biases]
+        }
+        with open(file_path, 'w') as file:
+            json.dump(data, file)
     def sigmoid(self, z):
         """Sigmoid activation function."""
         return 1 / (1 + np.exp(-z))
@@ -63,3 +99,23 @@ class NeuralNetwork:
         a = self.softmax(z)
 
         return a
+
+    def get_weights_biases(self):
+        """
+        Get weights and biases as a tuple.
+
+        Returns:
+        - Tuple of lists: (weights, biases)
+        """
+        return self.weights, self.biases
+
+    def set_weights_biases(self, weights, biases):
+        """
+        Set weights and biases.
+
+        Parameters:
+        - weights (list): List of weight matrices.
+        - biases (list): List of bias vectors.
+        """
+        self.weights = weights
+        self.biases = biases

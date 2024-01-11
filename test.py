@@ -17,22 +17,25 @@ from neural_network import NeuralNetwork
 
 
 # Example usage
-input_size = 3
-hidden_layers = [4, 3]
-output_size = 2
+input_size = 49*2
+hidden_layers = [64, 64, 64]
+output_size = 4
 
 # Create a feedforward neural network
 nn = NeuralNetwork(input_size, hidden_layers, output_size)
 
+nn.export_network('network.json')
+
+newNN = NeuralNetwork.import_network('network.json')
+
 # Test forward pass
 input_data = np.random.randn(input_size, 1)
-output_data = nn.forward(input_data)
+output_data = newNN.forward(input_data)
 
 print("Input data:")
 print(input_data)
 print("\nOutput data:")
 print(output_data)
-
 
 #  Play a random move while the game is not over
 # terminated = False
