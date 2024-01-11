@@ -1,4 +1,6 @@
 import gymnasium as gym
+from genetic_util import mutate
+
 import gymsnake  # performs the registration of snake-v1 with gymnasium
 env = gym.make('snake-v1', disable_env_checker=True, grid_size=(7, 7), random_food_init=False)  # creates an environment and wraps it with gymnasium.wrappers.time_limit.TimeLimit
 
@@ -34,8 +36,26 @@ output_data = newNN.forward(input_data)
 
 print("Input data:")
 print(input_data)
+
 print("\nOutput data:")
 print(output_data)
+
+copyNN = newNN.copy()
+output_data_copy = copyNN.forward(input_data)
+
+print("\nOutput data copy:")
+print(output_data_copy)
+
+newNN = mutate(newNN, 0.05, 2)
+output_data_mutate = newNN.forward(input_data)
+
+print("\nOutput data mutated:")
+print(output_data_mutate)
+
+output_data_copy_2 = copyNN.forward(input_data)
+
+print("\nOutput data copy after mutate:")
+print(output_data_copy_2)
 
 #  Play a random move while the game is not over
 # terminated = False

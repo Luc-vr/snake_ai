@@ -1,5 +1,7 @@
 import numpy as np
 import json
+import copy
+
 class NeuralNetwork:
     def __init__(self, input_size, hidden_layers, output_size):
         """
@@ -64,6 +66,17 @@ class NeuralNetwork:
         }
         with open(file_path, 'w') as file:
             json.dump(data, file)
+
+    def copy(self):
+        """
+        Create and return a deep copy of the neural network.
+
+        Returns:
+        - NeuralNetwork: A deep copy of the current neural network instance.
+        """
+        copied_nn = copy.deepcopy(self)
+        return copied_nn
+
     def sigmoid(self, z):
         """Sigmoid activation function."""
         return 1 / (1 + np.exp(-z))
