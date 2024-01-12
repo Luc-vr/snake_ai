@@ -47,6 +47,19 @@ class GameUtil:
         # Return the input
         return np.concatenate((first_49_floats, second_49_floats))
 
+    @staticmethod
+    def get_fitness(gamestate):
+        """ Get the fitness of the gamestate. """
+
+        flat_gamestate = gamestate.flatten()
+        fitness = 0
+
+        # Count where value is not 0, 110 or 1
+        for i in range(49):
+            if flat_gamestate[i] != 0 and flat_gamestate[i] != 110 and flat_gamestate[i] != 1:
+                fitness += 1
+
+        return fitness
 
         
         
