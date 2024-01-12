@@ -21,9 +21,9 @@ output_size = 4
 nn = NeuralNetwork(input_size, hidden_layers, output_size)
 
 env = gym.make('snake-v1', disable_env_checker=True, grid_size=(7, 7), random_food_init=False, unicolor_body=False)  # creates an environment and wraps it with gymnasium.wrappers.time_limit.TimeLimit
-nn.export_network('network.json')
+nn.export_network('networks/network.json')
 
-newNN = NeuralNetwork.import_network('network.json')
+newNN = NeuralNetwork.import_network('networks/network.json')
 
 # Test forward pass
 input_data = np.random.randn(input_size, 1)

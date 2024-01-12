@@ -48,7 +48,7 @@ for i in range(num_generations):
     highest_fitness_network, highest_fitness = networks_desc_fitness[0], networks_desc_fitness[0].fitness()
     print(f"Highest fitness: {highest_fitness}")
 
-    highest_fitness_network.export_network('best.json')
+    highest_fitness_network.export_network('networks/best.json')
 
     # Append elites
     next_generation.extend([network.copy() for network in networks_desc_fitness[:num_elites]])
