@@ -132,8 +132,3 @@ class NeuralNetwork:
         """
         self.weights = weights
         self.biases = biases
-
-    def fitness(self):
-        weights_sum = sum(np.sum(abs(weight)) for weight in self.weights)
-        biases_sum = sum(np.sum(abs(bias)) for bias in self.biases)
-        return weights_sum + biases_sum

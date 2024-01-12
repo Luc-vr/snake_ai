@@ -1,4 +1,5 @@
 import gymnasium as gym
+from snake_game import SnakeGame
 from neural_network import NeuralNetwork
 from genetic_util import mutate, crossover
 
@@ -6,7 +7,7 @@ import gymsnake  # performs the registration of snake-v1 with gymnasium
 env = gym.make('snake-v1', disable_env_checker=True, grid_size=(7, 7), random_food_init=False)  # creates an environment and wraps it with gymnasium.wrappers.time_limit.TimeLimit
 
 # Genetic algorithm parameters
-population_size = 1000
+population_size = 100
 num_generations = 200
 num_elites = 5
 
@@ -18,24 +19,35 @@ input_size = 49*2
 hidden_layers = [64, 64, 64]
 output_size = 4
 
-networks = []
+games = []
 # Initialize population
 for i in range(population_size):
     network = NeuralNetwork(input_size, hidden_layers, output_size)
-    networks.append(network)
+    game = SnakeGame(network)
+    games.append(game)
 
 fitness = []
 for i in range(num_generations):
     print(f"Generation: {i}")
-    print(len(networks))
+    # print(len(games))
 
-    # Calculate fitness
-    for j in range(len(networks)):
-        fitness.append(networks[j].fitness())
+    games_played = 0
+
+    # Play games
+    for game in games:
+        fitness.append(game.play())
+        games_played += 1
+        if games_played % 10 == 0:
+            print(f"Games played: {games_played}/{population_size}", end='\r')
+
+    print()
 
     # Sort networks by fitness to select elites
-    networks_desc_fitness = sorted(zip(networks, fitness), key=lambda x: x[1], reverse=True)
-    networks_desc_fitness = [network for network, _ in networks_desc_fitness]
+    games_desc_fitness = sorted(zip(games, fitness), key=lambda x: x[1], reverse=True)
+    games_desc_fitness = [game for game, _ in games_desc_fitness]
+
+    # Get networks
+    networks = [game.nn for game in games_desc_fitness]
 
     # Perform Crossover
     next_generation = crossover(networks, fitness, num_elites)
@@ -45,14 +57,19 @@ for i in range(num_generations):
         next_generation[j] = mutate(next_generation[j], mutation_rate, mutation_scale)
 
     # Print highest fitness
-    highest_fitness_network, highest_fitness = networks_desc_fitness[0], networks_desc_fitness[0].fitness()
+    highest_fitness = max(fitness)
     print(f"Highest fitness: {highest_fitness}")
 
-    highest_fitness_network.export_network('networks/best.json')
+    # Export highest fitness network
+    games_desc_fitness[fitness.index(highest_fitness)].nn.export_network('app/networks/best.json')
+
+    # Add game wrappers
+    for j in range(len(next_generation)):
+        next_generation[j] = SnakeGame(next_generation[j])
 
     # Append elites
-    next_generation.extend([network.copy() for network in networks_desc_fitness[:num_elites]])
+    next_generation.extend(games_desc_fitness[:num_elites])
 
-    networks = next_generation
+    games = next_generation
     fitness = []
 

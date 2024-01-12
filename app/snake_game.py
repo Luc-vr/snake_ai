@@ -49,13 +49,11 @@ class SnakeGame:
             # Get the action from the output
             action = np.argmax(output_data)
 
-            print(f"Action: {action}")
-
             # Perform the action
             gamestate, reward, terminated, truncated, info = self.env.env.step(action)
 
             # Update the score
-            fitness = GameUtil.get_fitness(gamestate)
+            fitness = GameUtil.get_snake_length(gamestate)
 
             if fitness > score:
                 score = fitness
