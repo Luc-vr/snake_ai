@@ -30,7 +30,7 @@ def mutate(neural_network, mutation_rate=0.05, mutation_scale=2.0):
     return mutated_network
 
 
-def crossover(networks, fitness, num_elites):
+def crossover(networks, fitness, num_elites, epsilon=1e-6):
     """
     Perform roulette wheel crossover on a population of neural networks.
 
@@ -41,11 +41,16 @@ def crossover(networks, fitness, num_elites):
     Returns:
     - list: New population of neural networks created through crossover.
     """
+    # Ensure all fitness values are non-negative
+    min_fitness = min(fitness)
+    if min_fitness < 0:
+        fitness = [fit - min_fitness + epsilon for fit in fitness]
+
     total_fitness = sum(fitness)
     probabilities = [fit / total_fitness for fit in fitness]
 
     new_population = []
-    for i in range(len(networks)-num_elites):
+    for _ in range(len(networks) - num_elites):
         selected_indices = np.random.choice(len(networks), size=2, p=probabilities, replace=False)
 
         parent1 = networks[selected_indices[0]]
