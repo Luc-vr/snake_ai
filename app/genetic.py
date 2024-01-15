@@ -7,9 +7,9 @@ import gymsnake  # performs the registration of snake-v1 with gymnasium
 env = gym.make('snake-v1', disable_env_checker=True, grid_size=(7, 7), random_food_init=False)  # creates an environment and wraps it with gymnasium.wrappers.time_limit.TimeLimit
 
 # Genetic algorithm parameters
-population_size = 400
-num_generations = 500
-num_elites = 20
+population_size = 1000
+num_generations = 1000
+num_elites = 5
 
 mutation_rate = 0.05
 mutation_scale = 2

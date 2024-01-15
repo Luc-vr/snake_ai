@@ -38,6 +38,7 @@ class SnakeGame:
 
         # Play a random move while the game is not over
         while not terminated and not truncated and steps <= step_limit:
+
             if render:
                 self.env.env.render(frame_speed=frame_speed)
 
@@ -55,34 +56,13 @@ class SnakeGame:
             # Get the action from the output
             action = np.argmax(output_data)
 
-            # Get the current head position
-            head_position = np.argwhere(gamestate == 110)
-            head_position = tuple(head_position[0])
-
-            # Get the food position
-            food_position = np.argwhere(gamestate == 1)
-            food_position = tuple(food_position[0])
-
-            # Calculate the direction from the head to the food
-            direction_to_food = (food_position[0] - head_position[0], food_position[1] - head_position[1])
-
-            # Map the action to the corresponding direction
-            action_direction_mapping = {0: (-1, 0), 1: (0, 1), 2: (1, 0), 3: (0, -1)}
-            action_direction = action_direction_mapping[action]
-
-            # # Check if the action is in the direction towards the food
-            # if direction_to_food == action_direction:
-            #     reward += 0.04  # Give a reward for moving towards the food
-            # else:
-            #     reward = 0.0  # No reward for other actions
-
             # Perform the action
-            gamestate, _, terminated, truncated, _ = self.env.env.step(action)
+            gamestate, reward, terminated, truncated, info = self.env.env.step(action)
 
             # Update the score
             fitness = GameUtil.get_snake_length(gamestate)
 
             if fitness > score:
-                score = fitness# + reward  # Include the reward in the scor
+                score = fitness
 
         return score
