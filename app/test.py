@@ -19,16 +19,19 @@ hidden_layers = [64, 64, 64]
 output_size = 4
 
 # Create a feedforward neural network
-# nn = NeuralNetwork(input_size, hidden_layers, output_size)
+nn = NeuralNetwork(input_size, hidden_layers, output_size)
 
 env = gym.make('snake-v1', disable_env_checker=True, grid_size=(7, 7), random_food_init=False, unicolor_body=False, obs_type=ObsType.DIGIT_GRID)  # creates an environment and wraps it with gymnasium.wrappers.time_limit.TimeLimit
 # nn.export_network('networks/network.json')
 
-nn = NeuralNetwork.import_network('app/networks/best.json')
+# nn = NeuralNetwork.import_network('app/networks/best.json')
+
+moves = [3, 0, 0, 0, 1, 0, 0]
+gamestate = env.reset()[0]
 
 # Create a snake game
 game = SnakeGame(nn)
 
 # Play a game of snake
-score = game.play(render=True, frame_speed=0.2)
+score = game.play_with_moves(moves, render=True, frame_speed=0.3)
 print(score)

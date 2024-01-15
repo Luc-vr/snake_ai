@@ -46,6 +46,95 @@ class GameUtil:
 
         # Return the input
         return np.concatenate((first_49_floats, second_49_floats))
+    
+    @staticmethod
+    def gamestate_to_input_simple(gamestate):
+        """ Returns 12 floats.
+
+        First 4 floats are the direction of the snake. 1 if the snake is going in that direction, 0 otherwise.
+        Second 4 floats are the direction of the food. 1 if the food is in that direction, 0 otherwise. 
+            Can be float values. For example, if the food is in the top right corner, the first float will be 0.5 
+            and the second float will be 0.5. But if the food is in the top middle, the first float will be 1 and the 
+            rest will be 0.
+        Third 4 floats are if there is danger in that direction. 1 if there is danger, 0 otherwise.
+        """
+
+        result = np.zeros(12)
+
+        # Get the x and y coordinates of the head, the food and the first body part
+        head_x = 0
+        head_y = 0
+        food_x = 0
+        food_y = 0
+        body_x = 0
+        body_y = 0
+        for i in range(7):
+            for j in range(7):
+                if gamestate[i][j] == 110:
+                    head_x = i
+                    head_y = j
+                elif gamestate[i][j] == 1:
+                    food_x = i
+                    food_y = j
+                elif gamestate[i][j] != 0 and gamestate[i][j] != 110:
+                    body_x = i
+                    body_y = j
+
+        # Get the direction of the snake
+        if body_x == head_x:
+            if body_y < head_y:
+                result[0] = 1 # Up
+            else:
+                result[1] = 1 # Down
+        else:
+            if body_x > head_x:
+                result[2] = 1 # Left
+            else:
+                result[3] = 1 # Right
+
+        # Get the direction of the food
+        result[4:8] = GameUtil.calculate_direction_weights(head_x, head_y, food_x, food_y)
+
+        # Get the danger
+        # Up
+        if head_y == 6:
+            result[8] = 1
+        elif gamestate[head_x][head_y + 1] != 0 and gamestate[head_x][head_y + 1] != 1:
+            result[8] = 1
+
+        # Down
+        if head_y == 0:
+            result[9] = 1
+        elif gamestate[head_x][head_y - 1] != 0 and gamestate[head_x][head_y - 1] != 1:
+            result[9] = 1
+
+        # Left
+        if head_x == 0:
+            result[10] = 1
+        elif gamestate[head_x - 1][head_y] != 0 and gamestate[head_x - 1][head_y] != 1:
+            result[10] = 1
+
+        # Right
+        if head_x == 6:
+            result[11] = 1
+        elif gamestate[head_x + 1][head_y] != 0 and gamestate[head_x + 1][head_y] != 1:
+            result[11] = 1
+
+
+        return result
+    
+    def calculate_direction_weights(head_x, head_y, food_x, food_y):
+        dx = food_x - head_x
+        dy = food_y - head_y
+
+        total_distance = abs(dx) + abs(dy)
+
+        up = max(0, -dy) / total_distance if total_distance != 0 else 0
+        down = max(0, dy) / total_distance if total_distance != 0 else 0
+        left = max(0, -dx) / total_distance if total_distance != 0 else 0
+        right = max(0, dx) / total_distance if total_distance != 0 else 0
+
+        return [up, down, left, right]
 
     @staticmethod
     def get_snake_length(gamestate):
@@ -61,5 +150,5 @@ class GameUtil:
 
         return length
 
-        
+print(GameUtil.calculate_direction_weights(2, 2, 0, 0))       
         

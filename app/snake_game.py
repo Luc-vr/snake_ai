@@ -43,12 +43,9 @@ class SnakeGame:
                 self.env.env.render(frame_speed=frame_speed)
 
             steps += 1
-            # score -= 0.02
 
             # Get the input for the neural network
-            input_data = GameUtil.gamestate_to_input(gamestate)
-            # print(gamestate.T[::-1])
-            # print(gamestate)
+            input_data = GameUtil.gamestate_to_input_simple(gamestate)
 
             # Get the output from the neural network
             output_data = self.nn.forward(input_data)
@@ -60,9 +57,57 @@ class SnakeGame:
             gamestate, reward, terminated, truncated, info = self.env.env.step(action)
 
             # Update the score
-            fitness = GameUtil.get_snake_length(gamestate)
+            if reward > 0:
+                score += 1
+            elif reward < 0:
+                score -= 5
+            else:
+                score -= 0.02
 
-            if fitness > score:
-                score = fitness
+        return score
+    
+    def play_with_moves(self, moves, render=False, frame_speed=0.0):
+        """
+        Play a game of snake using  predefined moves. Used for testing.
+
+        Parameters:
+        - moves (list): The moves to make.
+        - render (bool): Whether or not to render the game.
+        - frame_speed (float): The speed of the frames in seconds.
+
+        Returns:
+        - int: The score of the game.
+        """
+
+        # Reset the environment
+        gamestate = self.env.env.reset()[0]
+
+        # Initialize variables
+        score = 0
+        steps = 0
+        terminated = False
+        truncated = False
+
+        # Play a random move while the game is not over
+        while not terminated and not truncated and steps < len(moves):
+
+            if render:
+                self.env.env.render(frame_speed=frame_speed)
+
+            # Get the input for the neural network
+            input_data = GameUtil.gamestate_to_input_simple(gamestate)
+
+            # Perform the action
+            gamestate, reward, terminated, truncated, info = self.env.env.step(moves[steps])
+
+            # Update the score
+            if reward > 0:
+                score += 1
+            elif reward < 0:
+                score -= 5
+            else:
+                score -= 0.02
+
+            steps += 1
 
         return score
