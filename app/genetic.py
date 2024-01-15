@@ -7,9 +7,9 @@ import gymsnake  # performs the registration of snake-v1 with gymnasium
 env = gym.make('snake-v1', disable_env_checker=True, grid_size=(7, 7), random_food_init=False)  # creates an environment and wraps it with gymnasium.wrappers.time_limit.TimeLimit
 
 # Genetic algorithm parameters
-population_size = 100
-num_generations = 200
-num_elites = 5
+population_size = 400
+num_generations = 500
+num_elites = 20
 
 mutation_rate = 0.05
 mutation_scale = 2
@@ -35,7 +35,7 @@ for i in range(num_generations):
 
     # Play games
     for game in games:
-        fitness.append(game.play())
+        fitness.append(game.play(step_limit=1000))
         games_played += 1
         if games_played % 10 == 0:
             print(f"Games played: {games_played}/{population_size}", end='\r')
