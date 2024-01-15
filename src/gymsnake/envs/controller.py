@@ -170,11 +170,11 @@ class Controller:
         places a piece of food on a random empty square, if an empty square is left
         """
         assert not self.n_empty_squares() == 0, "don't call place_new_food() if terminated is True"
-        food_places = [(3, 5), (5, 4), (5, 2), (1, 1), (0, 5)]
-        food_eaten = len(self.alive_snakes()[0].body) - 1
-        if food_eaten < 5:
-            self.foods.append(food_places[food_eaten])
-            return
+        # food_places = [(3, 5), (5, 4), (5, 2), (1, 1), (0, 5)]
+        # food_eaten = len(self.alive_snakes()[0].body) - 1
+        # if food_eaten < 5:
+        #     self.foods.append(food_places[food_eaten])
+        #     return
 
         # two implementations with different efficiency to randomly select an empty square
         if self.n_empty_squares() / self.grid_size[0] * self.grid_size[1] > 0.2:  # more than 20% empty squares

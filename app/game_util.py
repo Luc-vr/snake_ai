@@ -148,7 +148,5 @@ class GameUtil:
             if flat_gamestate[i] != 0 and flat_gamestate[i] != 110 and flat_gamestate[i] != 1:
                 length += 1
 
-        return length
-
-print(GameUtil.calculate_direction_weights(2, 2, 0, 0))       
+        return length      
         

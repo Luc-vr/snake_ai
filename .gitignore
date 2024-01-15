@@ -11,3 +11,4 @@ __pycache__/
 
 # Networks
 /app/networks
+/app/stats
