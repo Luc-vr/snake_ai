@@ -19,13 +19,13 @@ def mutate(neural_network, mutation_rate=0.05, mutation_scale=2.0):
     for layer in mutated_network.weights:
         for weight in layer:
             if np.random.rand() < mutation_rate:
-                weight *= (np.random.uniform(-1, 1) * mutation_scale)
+                weight += (np.random.uniform(-1, 1) * mutation_scale)
 
     # Mutate biases
     for layer in mutated_network.biases:
         for bias in layer:
             if np.random.rand() < mutation_rate:
-                bias *= (np.random.uniform(-1, 1) * mutation_scale)
+                bias += (np.random.uniform(-1, 1) * mutation_scale)
 
     return mutated_network
 

@@ -14,13 +14,13 @@ num_generations = 100000
 num_elites = 50
 
 mutation_rate = 0.05
-mutation_scale = 2
+mutation_scale = 0.2
 
 respawn = False
 
 # Network Parameters
 input_size = 12
-hidden_layers = [64, 64, 64]
+hidden_layers = [128, 128, 128]
 output_size = 4
 
 games = []
