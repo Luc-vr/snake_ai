@@ -62,12 +62,7 @@ class GameUtil:
         result = np.zeros(12)
 
         # Get the x and y coordinates of the head, the food and the first body part
-        head_x = 0
-        head_y = 0
-        food_x = 0
-        food_y = 0
-        body_x = 0
-        body_y = 0
+        head_x, head_y, food_x, food_y, body_x, body_y = GameUtil.find_coordinates(gamestate)
         for i in range(7):
             for j in range(7):
                 if gamestate[i][j] == 110:
@@ -76,7 +71,7 @@ class GameUtil:
                 elif gamestate[i][j] == 1:
                     food_x = i
                     food_y = j
-                elif gamestate[i][j] != 0 and gamestate[i][j] != 110:
+                elif gamestate[i][j] == 2:
                     body_x = i
                     body_y = j
 
@@ -120,7 +115,7 @@ class GameUtil:
         elif gamestate[head_x + 1][head_y] != 0 and gamestate[head_x + 1][head_y] != 1:
             result[11] = 1
 
-
+        # print(result[8:12])
         return result
     
     def calculate_direction_weights(head_x, head_y, food_x, food_y):
@@ -129,12 +124,12 @@ class GameUtil:
 
         total_distance = abs(dx) + abs(dy)
 
-        up = max(0, -dy) / total_distance if total_distance != 0 else 0
-        down = max(0, dy) / total_distance if total_distance != 0 else 0
+        up = max(0, dy) / total_distance if total_distance != 0 else 0
+        down = max(0, -dy) / total_distance if total_distance != 0 else 0
         left = max(0, -dx) / total_distance if total_distance != 0 else 0
         right = max(0, dx) / total_distance if total_distance != 0 else 0
 
-        return [up, down, left, right]
+        return [down, up, left, right]
 
     @staticmethod
     def get_snake_length(gamestate):
@@ -148,5 +143,60 @@ class GameUtil:
             if flat_gamestate[i] != 0 and flat_gamestate[i] != 110 and flat_gamestate[i] != 1:
                 length += 1
 
-        return length      
+        return length
+    
+    @staticmethod
+    def find_coordinates(gamestate):
+        head_x, head_y, food_x, food_y, body_x, body_y = 0, 0, 0, 0, 0, 0
+
+        for i in range(7):
+            for j in range(7):
+                if gamestate[i][j] == 110:
+                    head_x, head_y = i, j
+                elif gamestate[i][j] == 1:
+                    food_x, food_y = i, j
+                elif gamestate[i][j] == 2:
+                    body_x, body_y = i, j
+
+        return head_x, head_y, food_x, food_y, body_x, body_y
+
+    @staticmethod
+    def get_direction_score(input, action):
+        """ Calculates a score between 0 and 1 based on if the snake is going in the direction of the food. """
+        # Convert action to direction index
+        direction_index = 0
+
+        if action == 0:
+            direction_index = 1
+        elif action == 1:
+            direction_index = 3
+        elif action == 2:
+            direction_index = 0
+        elif action == 3:
+            direction_index = 2
+
+        # Get the direction of the food
+        food_direction = input[4:8]
+
+        # Return the score
+        return food_direction[direction_index]
+    
+    @staticmethod
+    def get_danger_score(input):
+        """ Calculates a score between 0 and 1 based on if there is danger surrounding the snake. """
+
+        # Get the danger
+        danger = input[8:12]
+
+        # Get amount of danger
+        danger_amount = 0
+        
+        for i in range(4):
+            if danger[i] == 1:
+                danger_amount += 1
+
+        # Return the score
+        return (danger_amount - 1) / 3
+
+
         

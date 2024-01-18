@@ -21,7 +21,8 @@ class SnakeGame:
         self.max_apples_eaten = 0
         self.games_amount = 0
         self.fitness = 0
-        self.env = gym.make('snake-v1', disable_env_checker=True, grid_size=(7, 7), random_food_init=False, unicolor_body=False, obs_type=ObsType.DIGIT_GRID)
+        self.visited_coords = []
+        self.env = gym.make('snake-v1', disable_env_checker=True, grid_size=(7, 7), random_food_init=False, unicolor_body=True, obs_type=ObsType.DIGIT_GRID)
 
     def play(self, max_steps=1000, game_steps_ratio=0.1, penalty_steps_ratio = 0.05, render=False, frame_speed=0.0):
         """
@@ -48,6 +49,8 @@ class SnakeGame:
         self.max_apples_eaten = 0
         self.games_amount = 0
         self.fitness = 0
+        self.visited_coords = []
+
 
         # Play a random move while the game is not over
         while self.steps <= max_steps:
@@ -145,6 +148,9 @@ class SnakeGame:
 
         # Initialize variables
         steps = 0
+        total_direction_score = 0
+        total_danger_score = 0
+        total_visited_score = 0
         terminated = False
         truncated = False
 
@@ -163,25 +169,43 @@ class SnakeGame:
             # Get the action from the output
             action = np.argmax(output_data)
 
+            head_x, head_y, _, _, _, _ = GameUtil.find_coordinates(gamestate)
+            self.visited_coords.append((head_x, head_y))
+            # Check if the snake has visited this coordinate before
+            if (head_x, head_y) in self.visited_coords[:-1]:
+                index = self.visited_coords[:-1].index((head_x, head_y))
+                visited = (index + 1) / len(self.visited_coords)
+                total_visited_score += visited
+
             # Perform the action
             gamestate, reward, terminated, truncated, info = self.env.env.step(action)
 
             # Update the score
             if reward > 0:
                 self.max_apples_eaten += 1
+                # Reset visited coordinates
+                self.visited_coords = []
             elif reward < 0:
                 self.deaths += 1
 
             steps += 1
 
-            apples_eaten_weight = 2
-            death_weight = -0
-            steps_weight = -0.01
+            direction_score = GameUtil.get_direction_score(input_data, action)
+            danger_score = GameUtil.get_danger_score(input_data)
 
-            def cumulative_sum_formula(n):
-                return (n * (n + 1)) // 2
+            total_direction_score += direction_score
+            total_danger_score += danger_score
 
-            fitness = cumulative_sum_formula(self.max_apples_eaten) + death_weight * self.deaths + steps_weight * steps
+        apples_eaten_weight = 2
+        death_weight = -0
+        steps_weight = -0.02
+        direction_weight = 0.5
+        danger_weight = -0.5
+
+        def cumulative_sum_formula(n):
+            return (n * (n + 1)) // 2
+        
+        fitness = apples_eaten_weight * self.max_apples_eaten + total_direction_score + steps * steps_weight
 
         return fitness
     
@@ -201,9 +225,19 @@ class SnakeGame:
         # Reset the environment
         gamestate = self.env.env.reset()[0]
 
+        self.steps = 0
+        self.deaths = 0
+        self.penalties = 0
+        self.total_apples_eaten = 0
+        self.max_apples_eaten = 0
+        self.games_amount = 0
+        self.fitness = 0
+
         # Initialize variables
-        score = 0
         steps = 0
+        total_direction_score = 0
+        total_danger_score = 0
+        total_visited_score = 0
         terminated = False
         truncated = False
 
@@ -216,17 +250,43 @@ class SnakeGame:
             # Get the input for the neural network
             input_data = GameUtil.gamestate_to_input_simple(gamestate)
 
+            # Get the action from the output
+            action = moves[steps]
+
+            head_x, head_y, _, _, _, _ = GameUtil.find_coordinates(gamestate)
+            self.visited_coords.append((head_x, head_y))
+            # Check if the snake has visited this coordinate before, if so get index
+            if (head_x, head_y) in self.visited_coords[:-1]:
+                index = self.visited_coords[:-1].index((head_x, head_y))
+                visited = (index + 1) / len(self.visited_coords)
+                total_visited_score += visited
+
             # Perform the action
-            gamestate, reward, terminated, truncated, info = self.env.env.step(moves[steps])
+            gamestate, reward, terminated, truncated, info = self.env.env.step(action)
 
             # Update the score
             if reward > 0:
-                score += 1
+                self.max_apples_eaten += 1
             elif reward < 0:
-                score -= 5
-            else:
-                score -= 0.02
+                self.deaths += 1
 
             steps += 1
 
-        return score
+            direction_score = GameUtil.get_direction_score(input_data, action)
+            danger_score = GameUtil.get_danger_score(input_data)
+            
+            total_direction_score += direction_score
+            total_danger_score += danger_score
+
+        apples_eaten_weight = 2
+        death_weight = -0
+        steps_weight = -0.02
+        direction_weight = 0.5
+        danger_weight = -0.5
+
+        def cumulative_sum_formula(n):
+            return (n * (n + 1)) // 2
+        
+        fitness = apples_eaten_weight * self.max_apples_eaten + total_direction_score + steps * steps_weight
+
+        return fitness

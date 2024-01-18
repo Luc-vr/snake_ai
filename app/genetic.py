@@ -9,18 +9,20 @@ import gymsnake  # performs the registration of snake-v1 with gymnasium
 env = gym.make('snake-v1', disable_env_checker=True, grid_size=(7, 7), random_food_init=False)  # creates an environment and wraps it with gymnasium.wrappers.time_limit.TimeLimit
 
 # Genetic algorithm parameters
-population_size = 1000
+population_size = 500
 num_generations = 100000
 num_elites = 50
 
-mutation_rate = 0.05
-mutation_scale = 0.2
+mutation_rate = 0.1
+initial_mutation_scale = 0.2
+min_mutation_scale = 0.2  # Set your desired minimum scale
+end_generation = 500
 
 respawn = False
 
 # Network Parameters
 input_size = 12
-hidden_layers = [128, 128, 128]
+hidden_layers = [64, 64, 32]
 output_size = 4
 
 games = []
@@ -43,8 +45,15 @@ for i in range(population_size):
     games.append(game)
 
 fitness = []
+
+best_fitness = float('-inf')
+best_network = None
+
 for i in range(num_generations):
     print(f"Generation: {i}")
+
+    # Calculate the mutation scale based on the linear decay
+    mutation_scale = max(min_mutation_scale, initial_mutation_scale - (initial_mutation_scale - min_mutation_scale) * i / end_generation)
 
     games_played = 0
 
@@ -100,7 +109,10 @@ for i in range(num_generations):
             writer.writerow([highest_fitness, avg_fitness, highest_max_apples_eaten])
 
     # Export highest fitness network
-    games_desc_fitness[fitness.index(highest_fitness)].nn.export_network('app/networks/best.json')
+    max_fitness_index = fitness.index(max(fitness))
+    if fitness[max_fitness_index] > best_fitness:
+        best_fitness = fitness[max_fitness_index]
+        best_network = games[max_fitness_index].nn.export_network(f"app/networks/best_score_{best_fitness}.json")
     
     # Get networks
     networks = [game.nn for game in games_desc_fitness]
